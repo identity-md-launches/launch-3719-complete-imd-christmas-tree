@@ -1,0 +1,522 @@
+{
+  "asset": {
+    "generator": "glTF-Transform v4.5.1",
+    "version": "2.0",
+    "copyright": "\"Balsam Fir\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0",
+    "extras": {
+      "title": "Balsam Fir",
+      "author": "vinish.dev",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "source": "https://vinish.dev/free-3d-models/",
+      "credit": "\"Balsam Fir\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0",
+      "modifiedBy": "IMD Christmas Tree scripts/build-assets.mjs",
+      "modifications": "meshopt compression, foliage simplified for distance, textures re-encoded to WebP"
+    }
+  },
+  "accessors": [
+    {
+      "type": "SCALAR",
+      "componentType": 5123,
+      "count": 21048,
+      "normalized": false,
+      "byteOffset": 0,
+      "bufferView": 0
+    },
+    {
+      "type": "VEC2",
+      "componentType": 5126,
+      "count": 9879,
+      "normalized": false,
+      "byteOffset": 0,
+      "bufferView": 1
+    },
+    {
+      "type": "SCALAR",
+      "componentType": 5123,
+      "count": 12030,
+      "normalized": false,
+      "byteOffset": 42096,
+      "bufferView": 0
+    },
+    {
+      "type": "VEC2",
+      "componentType": 5126,
+      "count": 2801,
+      "normalized": false,
+      "byteOffset": 0,
+      "bufferView": 2
+    },
+    {
+      "type": "SCALAR",
+      "componentType": 5123,
+      "count": 19440,
+      "normalized": false,
+      "byteOffset": 66156,
+      "bufferView": 0
+    },
+    {
+      "type": "VEC3",
+      "componentType": 5122,
+      "count": 9879,
+      "max": [
+        13065,
+        32767,
+        12969
+      ],
+      "min": [
+        -13065,
+        -32767,
+        -12969
+      ],
+      "normalized": true,
+      "byteOffset": 0,
+      "bufferView": 3
+    },
+    {
+      "type": "VEC3",
+      "componentType": 5122,
+      "count": 9879,
+      "normalized": true,
+      "byteOffset": 0,
+      "bufferView": 4
+    },
+    {
+      "type": "VEC4",
+      "componentType": 5122,
+      "count": 9879,
+      "normalized": true,
+      "byteOffset": 0,
+      "bufferView": 5
+    },
+    {
+      "type": "VEC3",
+      "componentType": 5122,
+      "count": 2801,
+      "max": [
+        13293,
+        32767,
+        13953
+      ],
+      "min": [
+        -13293,
+        -32767,
+        -13953
+      ],
+      "normalized": true,
+      "byteOffset": 0,
+      "bufferView": 6
+    },
+    {
+      "type": "VEC3",
+      "componentType": 5122,
+      "count": 2801,
+      "normalized": true,
+      "byteOffset": 0,
+      "bufferView": 7
+    },
+    {
+      "type": "VEC3",
+      "componentType": 5122,
+      "count": 9774,
+      "max": [
+        9697,
+        32767,
+        9885
+      ],
+      "min": [
+        -9697,
+        -32767,
+        -9885
+      ],
+      "normalized": true,
+      "byteOffset": 0,
+      "bufferView": 8
+    },
+    {
+      "type": "VEC3",
+      "componentType": 5122,
+      "count": 9774,
+      "normalized": true,
+      "byteOffset": 0,
+      "bufferView": 9
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 1,
+      "byteOffset": 0,
+      "byteLength": 105036,
+      "target": 34963,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 0,
+          "byteLength": 20027,
+          "mode": "TRIANGLES",
+          "byteStride": 2,
+          "count": 52518
+        }
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 105036,
+      "byteLength": 79032,
+      "target": 34962,
+      "byteStride": 8,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 20028,
+          "byteLength": 58481,
+          "mode": "ATTRIBUTES",
+          "byteStride": 8,
+          "count": 9879
+        }
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 184068,
+      "byteLength": 22408,
+      "target": 34962,
+      "byteStride": 8,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 78512,
+          "byteLength": 15609,
+          "mode": "ATTRIBUTES",
+          "byteStride": 8,
+          "count": 2801
+        }
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 206476,
+      "byteLength": 79032,
+      "target": 34962,
+      "byteStride": 8,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 94124,
+          "byteLength": 46376,
+          "mode": "ATTRIBUTES",
+          "byteStride": 8,
+          "count": 9879
+        }
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 285508,
+      "byteLength": 79032,
+      "target": 34962,
+      "byteStride": 8,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 140500,
+          "byteLength": 43165,
+          "mode": "ATTRIBUTES",
+          "byteStride": 8,
+          "count": 9879
+        }
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 364540,
+      "byteLength": 79032,
+      "target": 34962,
+      "byteStride": 8,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 183668,
+          "byteLength": 50328,
+          "mode": "ATTRIBUTES",
+          "byteStride": 8,
+          "count": 9879
+        }
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 443572,
+      "byteLength": 22408,
+      "target": 34962,
+      "byteStride": 8,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 233996,
+          "byteLength": 14852,
+          "mode": "ATTRIBUTES",
+          "byteStride": 8,
+          "count": 2801
+        }
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 465980,
+      "byteLength": 22408,
+      "target": 34962,
+      "byteStride": 8,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 248848,
+          "byteLength": 11592,
+          "mode": "ATTRIBUTES",
+          "byteStride": 8,
+          "count": 2801
+        }
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 488388,
+      "byteLength": 78192,
+      "target": 34962,
+      "byteStride": 8,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 260440,
+          "byteLength": 38952,
+          "mode": "ATTRIBUTES",
+          "byteStride": 8,
+          "count": 9774
+        }
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 566580,
+      "byteLength": 78192,
+      "target": 34962,
+      "byteStride": 8,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 299392,
+          "byteLength": 59846,
+          "mode": "ATTRIBUTES",
+          "byteStride": 8,
+          "count": 9774
+        }
+      }
+    }
+  ],
+  "samplers": [
+    {
+      "wrapS": 10497,
+      "wrapT": 10497
+    }
+  ],
+  "textures": [
+    {
+      "source": 0,
+      "sampler": 0
+    },
+    {
+      "source": 1,
+      "sampler": 0
+    },
+    {
+      "source": 2,
+      "sampler": 0
+    }
+  ],
+  "images": [
+    {
+      "name": "firBark",
+      "mimeType": "image/webp",
+      "uri": "fir-bark.webp"
+    },
+    {
+      "name": "firBark_normal",
+      "mimeType": "image/webp",
+      "uri": "fir-bark-normal.webp"
+    },
+    {
+      "name": "firNeedles",
+      "mimeType": "image/webp",
+      "uri": "fir-needles.webp"
+    }
+  ],
+  "buffers": [
+    {
+      "uri": "balsam-fir-lod1.bin",
+      "byteLength": 359240
+    },
+    {
+      "byteLength": 644772,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "fallback": true
+        }
+      }
+    }
+  ],
+  "materials": [
+    {
+      "name": "Fir_Bark",
+      "pbrMetallicRoughness": {
+        "roughnessFactor": 0.8,
+        "metallicFactor": 0,
+        "baseColorTexture": {
+          "index": 0
+        }
+      },
+      "normalTexture": {
+        "index": 1
+      }
+    },
+    {
+      "name": "Fir_Needles",
+      "alphaMode": "MASK",
+      "alphaCutoff": 0.5,
+      "pbrMetallicRoughness": {
+        "roughnessFactor": 0.7,
+        "metallicFactor": 0,
+        "baseColorTexture": {
+          "index": 2
+        }
+      }
+    },
+    {
+      "name": "Fir_Cone",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.07421356838014963,
+          0.04970656598412723,
+          0.12477181756095049,
+          1
+        ],
+        "roughnessFactor": 0.6,
+        "metallicFactor": 0
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "Trunk",
+      "primitives": [
+        {
+          "attributes": {
+            "TEXCOORD_0": 1,
+            "POSITION": 5,
+            "NORMAL": 6,
+            "TANGENT": 7
+          },
+          "mode": 4,
+          "material": 0,
+          "indices": 0
+        }
+      ]
+    },
+    {
+      "name": "Needles",
+      "primitives": [
+        {
+          "attributes": {
+            "TEXCOORD_0": 3,
+            "POSITION": 8,
+            "NORMAL": 9
+          },
+          "mode": 4,
+          "material": 1,
+          "indices": 2
+        }
+      ]
+    },
+    {
+      "name": "Cones",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 10,
+            "NORMAL": 11
+          },
+          "mode": 4,
+          "material": 2,
+          "indices": 4
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "name": "BalsamFir",
+      "children": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "Trunk",
+      "translation": [
+        0.09023153781890869,
+        5.2500457763671875,
+        -0.057376980781555176
+      ],
+      "scale": [
+        5.2500457763671875,
+        5.2500457763671875,
+        5.2500457763671875
+      ],
+      "mesh": 0
+    },
+    {
+      "name": "Needles",
+      "translation": [
+        0.005380749702453613,
+        5.487783864140511,
+        -0.025816679000854492
+      ],
+      "scale": [
+        5.203267619013786,
+        5.203267619013786,
+        5.203267619013786
+      ],
+      "mesh": 1
+    },
+    {
+      "name": "Cones",
+      "translation": [
+        -0.03265373408794403,
+        8.530708074569702,
+        0.009991779923439026
+      ],
+      "scale": [
+        1.413494348526001,
+        1.413494348526001,
+        1.413494348526001
+      ],
+      "mesh": 2
+    }
+  ],
+  "scenes": [
+    {
+      "name": "Balsam Fir",
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "extensionsUsed": [
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization"
+  ],
+  "extensionsRequired": [
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization"
+  ]
+}

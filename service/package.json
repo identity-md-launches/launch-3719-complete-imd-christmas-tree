@@ -1,0 +1,21 @@
+{
+  "name": "imd-tree-judging-service",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node src/cli.mjs serve",
+    "readiness": "node src/cli.mjs readiness",
+    "proposals": "node src/cli.mjs proposals",
+    "test": "node --test test/service.test.mjs",
+    "test:fork": "IMD_FORK=1 node --test test/fork/fork.test.mjs"
+  },
+  "dependencies": {
+    "@x402/core": "2.28.0",
+    "@x402/evm": "2.28.0",
+    "viem": "2.58.10"
+  }
+}

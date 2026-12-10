@@ -1,0 +1,28 @@
+{
+  "launchId": "imd-christmas-tree-v3-mainnet",
+  "chainId": 1,
+  "sourceCommit": "8a39779ce18a3862887d89a0f3f86149a35702ae",
+  "sourceRepository": "https://github.com/identity-md-launches/launch-3716-release-imdchristmastreev3-merged-trunk",
+  "attestationHash": "ca2246b2ae1aadab03e2e90a4011d54cafa0d1c41648cfe2bf8a42cbfdd2b6f5",
+  "deployBlock": 26599026,
+  "deployTx": "0x49659dddcc5fa211709eff0b17d120d7038d3b5e54984e0d4c834bd95674fe4c",
+  "expectedOwner": "0x48E4E74fE1d0c14404cEB57B9fec5b21329C6ec9",
+  "contracts": [
+    { "name": "ImdChristmasTreeV3", "address": "0xfe324945bf6dd21f293cfadeabf2515a76874055", "abiHash": "b44fae9f3cff8d58c1ebacb4416c7a2661344fc622b5ae1480e2ad7f81a140cd" }
+  ],
+  "network": {
+    "chainId": 1,
+    "name": "Ethereum",
+    "testnet": false,
+    "rpcUrls": ["https://ethereum-rpc.publicnode.com", "https://1rpc.io/eth", "https://rpc.mevblocker.io", "https://eth.drpc.org"],
+    "explorer": "https://etherscan.io",
+    "nativeCurrency": { "name": "Ether", "symbol": "ETH", "decimals": 18 }
+  },
+  "walletAddChain": {
+    "chainId": "0x1",
+    "chainName": "Ethereum",
+    "nativeCurrency": { "name": "Ether", "symbol": "ETH", "decimals": 18 },
+    "rpcUrls": ["https://ethereum-rpc.publicnode.com"],
+    "blockExplorerUrls": ["https://etherscan.io"]
+  }
+}

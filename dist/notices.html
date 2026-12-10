@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Asset and software notices · IMD Christmas Tree</title>
+  <meta name="description" content="Creators, licenses, modifications and sources of the 3D assets and software in the IMD Christmas Tree site." />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <meta property="og:title" content="Notices · IMD Christmas Tree" />
+  <meta property="og:image" content="./og.png" />
+  <style>
+    body { margin: 0; background: #041611; color: #eef3ee; font: 400 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    main { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
+    h1 { font-size: 20px; margin: 0 0 12px; } h2 { font-size: 17px; margin: 24px 0 8px; }
+    a { color: #f2c14e; text-underline-offset: 2px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid #1f4434; }
+    th { color: #a9bcb0; font-weight: 600; }
+    .wrap { overflow-x: auto; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Asset and software notices</h1>
+  <p><a href="./">Back to the tree</a></p>
+
+  <h2>3D assets</h2>
+  <div class="wrap"><table>
+    <tr><th>Asset</th><th>Creator</th><th>License</th><th>Source</th><th>Modifications</th></tr>
+    <tr><td>Balsam Fir (tree model, bark, needle and normal textures), shipped as models/balsam-fir-lod0.gltf, balsam-fir-lod1.gltf, their .bin files and fir-bark.webp, fir-bark-normal.webp, fir-needles.webp</td><td>vinish.dev</td><td><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (<a href="./licenses/CC-BY-4.0.txt">full license</a>)</td><td><a href="https://vinish.dev/free-3d-models/conifers#balsam-fir">vinish.dev free 3D models: conifers</a> (file balsam-fir.glb, SHA-256 a0609f002e1603427765f3948b9fc891d5df4b16503a56df71ca4171d1b558b8)</td><td>Geometry meshopt-compressed; needles and cones simplified to 35% for the distant LOD (trunk and branches unchanged); textures re-encoded from JPEG/PNG to WebP (needle alpha kept); needles darkened and bark tinted at run time; ornament slots, lights and a star added.</td></tr>
+    <tr><td>Courtyard (paths, plaza, planting, lanterns, benches, gifts, scenery), frogs and their props, IMD star, ornaments</td><td>IMD Christmas Tree contributors</td><td>Original work, built from three.js primitives and canvas textures painted at run time</td><td>This repository: web/src/scene/</td><td>Not applicable</td></tr>
+  </table></div>
+
+  <h2>Software and icon notices</h2>
+  <ul>
+    <li><a href="./licenses/bundled-software.txt">Bundled package copyrights and licenses</a>, including Three.js, React, TanStack Query, wagmi, viem, Preact, Coinbase Wallet SDK and their bundled dependencies.</li>
+    <li><a href="./licenses/Apache-2.0.txt">Apache License 2.0</a> for Coinbase Wallet SDK. Coinbase Wallet is a mark of its respective owner.</li>
+    <li><a href="./licenses/meshoptimizer-0.22.txt">meshoptimizer 0.22 MIT license</a> for the decoder shipped with Three.js 0.181.2.</li>
+    <li>Coinbase Wallet mark sourced from <a href="https://github.com/rainbow-me/rainbowkit">RainbowKit</a>. <a href="./licenses/RainbowKit-MIT.txt">RainbowKit MIT license</a>.</li>
+    <li>Interface guidance from Jakub Krehel’s <a href="https://github.com/jakubkrehel/skills">Better Interface</a>. <a href="./licenses/Better-Interface-MIT.txt">MIT license</a>.</li>
+  </ul>
+</main>
+</body>
+</html>

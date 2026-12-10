@@ -1,0 +1,239 @@
+{
+  "version": 1,
+  "launchId": "imd-christmas-tree-v3-mainnet",
+  "chainId": 1,
+  "sourceCommit": "8a39779ce18a3862887d89a0f3f86149a35702ae",
+  "attestationHash": "ca2246b2ae1aadab03e2e90a4011d54cafa0d1c41648cfe2bf8a42cbfdd2b6f5",
+  "deployBlock": 26599026,
+  "expectedOwner": "0x48E4E74fE1d0c14404cEB57B9fec5b21329C6ec9",
+  "contracts": [
+    {
+      "name": "ImdChristmasTreeV3",
+      "address": "0xfe324945bf6dd21f293cfadeabf2515a76874055",
+      "abiHash": "b44fae9f3cff8d58c1ebacb4416c7a2661344fc622b5ae1480e2ad7f81a140cd",
+      "abiPath": "abi/ImdChristmasTreeV3.json"
+    }
+  ],
+  "assets": [
+    {
+      "path": "abi/ImdChristmasTreeV3.json",
+      "sha256": "ef66d345a236ec4b5d086e54db069ea302fb78c6175bb7bad98f63cae1a8aacc"
+    },
+    {
+      "path": "assets/index-Cyc-E1yk.css",
+      "sha256": "c2cce7a977cdda83a49f153c00d0d3d1bdca18296b297139356fd3abf5abdd5f"
+    },
+    {
+      "path": "assets/index-UvDPkGPu.js",
+      "sha256": "c77ac6644af34e478ff6b7b245060119e613017fac6da71d89df85147d78e107"
+    },
+    {
+      "path": "assets/rolldown-runtime-BLXQ4ufn.js",
+      "sha256": "a48dc314a578fa826f7bf2a99d74dd7a1459021e1a723eaf44bf290ec0e676d6"
+    },
+    {
+      "path": "assets/three-CCt3lsL7.js",
+      "sha256": "1f1eb912e2efc74d1d508ea972c641b125054c3ffe3fd662a46cf006059c0ccc"
+    },
+    {
+      "path": "assets/vendor-CQ0MzuG7.js",
+      "sha256": "8115f64bb87139db44631aeea46812655ccea4669e14927541c8909181ce4a33"
+    },
+    {
+      "path": "favicon.svg",
+      "sha256": "6c7601d79c342ae62900ecb864fd365337cbf33b2c895bb7ba80958bcb115787"
+    },
+    {
+      "path": "index.html",
+      "sha256": "7c233d4e1d0b95d281968fc4cc36caef9e66955ff4f018d461764d1f5afc0526"
+    },
+    {
+      "path": "licenses/Apache-2.0.txt",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "licenses/Better-Interface-MIT.txt",
+      "sha256": "ed1dfe988fc40511b4845ccd9050a143a2002fee3bedc8064c47fa342b5d8d4f"
+    },
+    {
+      "path": "licenses/CC-BY-4.0.txt",
+      "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+    },
+    {
+      "path": "licenses/RainbowKit-MIT.txt",
+      "sha256": "5095037afa1ba03be36e04305c01ec9ee600e14377738a026482b1a888c4e365"
+    },
+    {
+      "path": "licenses/bundled-software.txt",
+      "sha256": "06adb7793a396e83e4dba83189d0fa154a6e343d6083a0bb078b9e13c1457430"
+    },
+    {
+      "path": "licenses/meshoptimizer-0.22.txt",
+      "sha256": "d1bc307ff896c7fc65e3ff4823cc478194f7a5bc6436f99534ebede4d9e2017a"
+    },
+    {
+      "path": "models/balsam-fir-lod0.bin",
+      "sha256": "c73377b75e6085f156b3dd8f06c09e1a2486d9413c4d441b788812f790ec9eb2"
+    },
+    {
+      "path": "models/balsam-fir-lod0.gltf",
+      "sha256": "87b69d784e3433b06b43dc5a8906ace017c698ad9fd1b64d494cd349be95fec5"
+    },
+    {
+      "path": "models/balsam-fir-lod1.bin",
+      "sha256": "c060e7b448a7a2968ada4d64b72fc883e973918c1849dda37b6a59b09ba94884"
+    },
+    {
+      "path": "models/balsam-fir-lod1.gltf",
+      "sha256": "091c8e61c449069c3140049cc2470a9885a3aee1d7e6c35c690b9e4c85b7d143"
+    },
+    {
+      "path": "models/fir-bark-normal.webp",
+      "sha256": "cae60ff4c63e739fb3c8b8b518a002a8b9450af6d43ace1640ef810014406da0"
+    },
+    {
+      "path": "models/fir-bark.webp",
+      "sha256": "c76a48c6ac31daec9f9c97852bb74aa96a7214c556834fca8da48d620b45ef9a"
+    },
+    {
+      "path": "models/fir-needles.webp",
+      "sha256": "f346948f3ac1791bde840ed06fb4a681ff25a02c29fb676a16ae4b664a76c3b3"
+    },
+    {
+      "path": "notices.html",
+      "sha256": "b55c4c0bc65c882cbe380c15b38173c8ea66081d9dc652b2a242e5cf6f63103b"
+    },
+    {
+      "path": "og.png",
+      "sha256": "5d90342ff007f9189456f888f03a8ad19bfc59a25cc57bac14ee3261f55d60da"
+    },
+    {
+      "path": "slots/slots-v1.json",
+      "sha256": "e8b16598b7864600bfb8335ce697cf065409d7954572bcf8b4aa48b835aadec7"
+    }
+  ],
+  "network": {
+    "chainId": 1,
+    "name": "Ethereum",
+    "testnet": false,
+    "rpcUrls": [
+      "https://ethereum-rpc.publicnode.com",
+      "https://1rpc.io/eth",
+      "https://rpc.mevblocker.io",
+      "https://eth.drpc.org"
+    ],
+    "explorer": "https://etherscan.io",
+    "nativeCurrency": {
+      "name": "Ether",
+      "symbol": "ETH",
+      "decimals": 18
+    }
+  },
+  "walletAddChain": {
+    "chainId": "0x1",
+    "chainName": "Ethereum",
+    "nativeCurrency": {
+      "name": "Ether",
+      "symbol": "ETH",
+      "decimals": 18
+    },
+    "rpcUrls": [
+      "https://ethereum-rpc.publicnode.com"
+    ],
+    "blockExplorerUrls": [
+      "https://etherscan.io"
+    ]
+  },
+  "release": {
+    "releasedAt": "2026-12-10T12:49:58.746Z",
+    "checkedAt": "2026-12-10T12:49:58.746Z",
+    "block": {
+      "number": 26599817,
+      "timestamp": 1796905943,
+      "hash": "0x84a311ab9d498b3f4332ce8557d7926781b107f7c78ef088e1c5333acdb96897",
+      "parentHash": "0x46bd44b1ba5736f60883d86be61a8cf20f3f503ead043de8ab57febde2e13ad9"
+    },
+    "ready": false,
+    "salesAuthorized": false,
+    "serviceUrl": null,
+    "gates": [
+      {
+        "id": "contract",
+        "label": "Contract code, owner and chain",
+        "status": "verified",
+        "evidence": "Runtime 0xca2246b2ae1aadab03e2e90a4011d54cafa0d1c41648cfe2bf8a42cbfdd2b6f5 and owner match at finalized block 26599817 (0x84a311ab9d498b3f4332ce8557d7926781b107f7c78ef088e1c5333acdb96897).",
+        "missing": null
+      },
+      {
+        "id": "goal-body",
+        "label": "Fifty-task Goal body",
+        "status": "verified",
+        "evidence": "4047 UTF-8 bytes of 16,384 with requestKey, all 50 tasks, and no blockers from IMD’s free check.",
+        "missing": null
+      },
+      {
+        "id": "goal-admission",
+        "label": "Paid 50-judge Goal opens and returns complete reports",
+        "status": "unverified",
+        "evidence": "The free POST /requests/check accepts the exact 50-task body. No quote, payment or Goal was made: this release has no fee approval.",
+        "missing": "One fee-approved rehearsal of goal.start with this template, through to 50 accepted report files."
+      },
+      {
+        "id": "distinct-judges",
+        "label": "Fifty different agents per Goal",
+        "status": "unverified",
+        "evidence": "One public 50-item Goal (f0dc4094-b777-4a62-b803-ad13a67e1523) had 50 distinct seats and 50 distinct agents. The adapter refuses any repeat.",
+        "missing": "A documented goal.start option or guarantee that all 50 items go to different seats. A repeat makes the whole attempt unusable."
+      },
+      {
+        "id": "judge-provenance",
+        "label": "Judge identity at submission time",
+        "status": "unverified",
+        "evidence": "GET /jobs/:id/submissions carries the seat, agent and file hashes of each accepted submission, and GET /goals/:id/items repeats them. The adapter requires both to match.",
+        "missing": "A documented statement that the seat on a submission is the one held when it was accepted, or a receipt onchain before settlement. The sample Goal’s WorkRegistry receipt was still queued five days later."
+      },
+      {
+        "id": "terminal-failure",
+        "label": "Authenticated judging failure",
+        "status": "missing",
+        "evidence": "The API reports job states without a signature. The contract only accepts a signed all-ff answer.",
+        "missing": "A documented final Goal state that rules out a later verdict, and proof the oracle panel signs the all-ff answer."
+      },
+      {
+        "id": "oracle-panel",
+        "label": "Oracle panel of at least 50 matching seats",
+        "status": "unverified",
+        "evidence": "Of 9,140 public attestations, 35 answer bytes32[] and all 35 were read. The largest such panel had 70 seats and quorum 49 on chain evidence; none reached the contract minimum of 50 matching seats with panel evidence.",
+        "missing": "One fee-approved oracle.request with this question, 75 seats and quorum 50, that ends attested."
+      },
+      {
+        "id": "panel-separation",
+        "label": "Judges kept apart from the verification panel",
+        "status": "missing",
+        "evidence": "Judging is goal.start and verification is a separate oracle.request with its own panel job. After signing, the service reads the public panel list and refuses a verdict if any judge sat on it. That cannot prevent an overlap: if seats are drawn at random from about 900 online agents, a 75-seat panel would nearly always include one of 50 judges.",
+        "missing": "A documented way to exclude the 50 judges’ seats from the oracle panel. The oracle body has no such field."
+      },
+      {
+        "id": "signer-continuity",
+        "label": "Oracle signer and renewal",
+        "status": "missing",
+        "evidence": "GET /oracle/requests names attester 0x5598aa9146215bc13eb26f2c692ad1461fd32982, and it signed every public attestation read. validForSeconds is at most 30 days; a new oracle.request is the only documented way to get a fresh signature.",
+        "missing": "A written commitment that this signer stays available, with notice of rotation. The contract freezes the signer when sales open, so a rotation would lock the gifts."
+      },
+      {
+        "id": "service-hosting",
+        "label": "Hosted judging service",
+        "status": "missing",
+        "evidence": "The service in service/ runs and is tested locally. IMD hosting serves a static export from IPFS.",
+        "missing": "A supported host for a long-running HTTPS process with a persistent disk, and its public address. No service URL exists."
+      },
+      {
+        "id": "onchain-terms",
+        "label": "Judging terms set by the owner",
+        "status": "missing",
+        "evidence": "rulesHash is 0x0000000000000000000000000000000000000000000000000000000000000000.",
+        "missing": "Owner review and setJudgingTerms, only after every other gate is verified."
+      }
+    ]
+  }
+}

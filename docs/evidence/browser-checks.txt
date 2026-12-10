@@ -1,0 +1,41 @@
+PASS 390: main action on first screen: Hang button at y=790
+PASS 390: panel collapsed so the tree is visible
+PASS 390: canvas fills the viewport
+PASS 390: gift strip shows mainnet pool or unavailable: Gift pool 0 ETH 0/10,000 ornaments 0 paid wishes Sales closed: judging pending
+PASS 390: panel opens as a sheet
+PASS 390: Buy disabled while sales are closed: Sales closed
+PASS 390: closed reason names the open readiness checks: Sales are closed: 9 of 11 judging readiness checks are still open. See Judging.
+PASS 390: Wishes tab
+PASS 390: Account tab
+PASS 390: Judging tab explains 50 agents and verification
+PASS 390: judging is marked pending
+PASS 390: readiness list names what is missing: 2 of 11 checks verified. Recorded 2026-12-10 with this release, not live. Purchases stay off until all are verified and 
+PASS 390: no Owner tab for a visitor
+PASS 390: panel collapses again
+PASS 390: no page errors
+PASS 1440: side panel open by default
+PASS 1440: Rules show 25/60/10/5 and 85%
+PASS Guide: no Sepolia or free-entry instructions
+PASS Guide: explains min(10, N), equal shares, aggregated claims, no refunds
+PASS Guide: status comes from the contract: Contract 0xfe324945bf6dd21f293cfadeabf2515a76874055 on Ethereum mainnet Sales Closed Judging Pending: judging terms not set Oracle signer Not set Gift pool 0 ET
+PASS Guide: release notes are labelled static
+PASS No refund wording anywhere but the no-refunds rule
+PASS 1440: no page errors
+PASS share metadata uses the published hostname: https://christmastree.imd.site/ https://christmastree.imd.site/og.png https://christmastree.imd.site/og.png https://christmastree.imd.site/
+PASS 320: the whole wish is shown before purchase: 272 bytes
+PASS 320: all four allocation labels are readable
+PASS 390: the whole wish is shown before purchase: 272 bytes
+PASS 390: all four allocation labels are readable
+PASS 1440: the whole wish is shown before purchase: 272 bytes
+PASS 1440: all four allocation labels are readable
+PASS 390: a tab opens at its top
+PASS 390: every missing capability is written out
+  top bar: IMD Christmas Tree Guide Switch to Ethereum
+PASS wrong network: control offers Switch to Ethereum
+PASS wrong network: Buy stays disabled: Sales status is unavailable until the contract is read.
+PASS wrong network: sends wallet_switchEthereumChain
+PASS wrong network: after switching shows the connected address
+PASS RPC failure: strip says unavailable, no zero: Gift pool unavailable: couldn’t read Ethereum. Retry
+PASS RPC failure: Wishes panel shows unavailable
+PASS RPC failure: Guide status says unavailable, no zero: Contract 0xfe324945bf6dd21f293cfadeabf2515a76874055 on Ethereum mainnet Sales Unavailable Judging Unavailable Oracle signer Unavailable Gift pool Unavailable Pa
+39/39 passed

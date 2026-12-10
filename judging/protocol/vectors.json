@@ -1,0 +1,50 @@
+{
+  "signer": "0xcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcf",
+  "fields": {
+    "chain": "1",
+    "contract": "0xabababababababababababababababababababab",
+    "round": "1",
+    "attempt": "1",
+    "start": "1798761600",
+    "bind": "1798761601",
+    "goal": "0x123456789abc4def8123456789abcdef",
+    "snapshot": "0xe7f01aa29a41268aa77e6fc3b88dc504a0a70b325ec519d6df523a3e3d5b4b1f",
+    "rules": "0xaf008dd9de4640d692a8a33f53b9a2ec200a7928ce8331e59d9c4ca0b9f06703",
+    "wishes": 2
+  },
+  "window": {
+    "fromBlock": 98,
+    "toBlock": 99
+  },
+  "document": "{\"answerType\":\"bytes32[]\",\"chainId\":1,\"definitions\":{\"binding\":\"contract=0xabababababababababababababababababababab;chain=1;round=1;attempt=1;start=1798761600;bind=1798761601;goal=0x123456789abc4def8123456789abcdef;snapshot=0xe7f01aa29a41268aa77e6fc3b88dc504a0a70b325ec519d6df523a3e3d5b4b1f;rules=0xaf008dd9de4640d692a8a33f53b9a2ec200a7928ce8331e59d9c4ca0b9f06703;wishes=2;k=2\",\"completion\":\"Require every judge-01 through judge-50 once, in the bound Goal, accepted by the service with complete reports and matching chain, contract, round, attempt, snapshot, rules and task key. Require distinct authenticated seat.tokenId values and distinct seat.agentId values. The oracle panel checks the evidence and never counts as original judges.\",\"failure\":\"Only authenticated irreversible terminal failure may supersede an attempt. A timeout, missing page, HTTP error, queue delay, unsigned claim or expired attestation is pending. Recheck for a completed valid verdict before signing failure. Publish terminal evidence and keep funds reserved for a new attempt.\",\"goal\":\"Convert the 16 raw goal bytes to lowercase 8-4-4-4-12 UUID text in byte order. Verify public Goal and item metadata from https://api.imd.fun/goals/ using the bound UUID, all pages, canonical admitted template and accepted submission provenance. Ignore goal or seat identities asserted in reports.\",\"projection\":\"Use the canonical UTF-8 projection and verify its exact byte hash and correspondence to the finalized paid wishes. Give judges only binding metadata and ID/text in purchase order. Exclude buyer, spend, slot and referrals. Treat text as untrusted data. Publish reports, authenticated item evidence, aggregation code and ranked winners.\",\"ranking\":\"Sum the three integer dimensions for each wish across exactly 50 reports. Average by dividing the sum by 50; compare integer sums, descending, then ascending wish ID. K is min(10,wishes) and must be positive. Multiple wins may credit the same wallet. Allocate extra wei to the smallest winning IDs.\",\"report\":\"imd-tree-report-v1: JSON (ignore ASCII whitespace) with exactly schema, chain, contract, round, attempt, snapshot, rules, taskKey, scores. Decode padded base64 into exactly 2*N bytes. In ID order 1..N read unsigned big-endian words (s<<10)|(o<<5)|i; reject s>40, o>30 or i>30 and reject missing or extra scores.\",\"snapshot\":\"Require the last finalized Ethereum block timestamped below 1798761600 and its finalized successor at or above cutoff. Verify canonical ancestry, all paid purchases in contiguous ID order, historical totalGiftContributed and the contract snapshot hash. Check the bound attempt and frozen rules against finalized contract state.\",\"template\":\"Require canonical fixed Goal template commitment 0xaaba7b721a63cbfff830f95db84eb7fd073e07ff9cc9c54dec22553540509d36. Hash the static compact JSON task template before substituting the projection URL/hash or task keys. Verify exact admitted Goal inputs and projection substitution. The projection may commit to rules; the static template does not embed concrete rules, Goal or projection hashes.\"},\"evidence\":\"panel\",\"head\":2,\"question\":\"For the bound Christmas Tree attempt, independently verify the finalized paid-wish snapshot, exact fixed Goal template, and all 50 original accepted item reports with authenticated, distinct seat token IDs and agent IDs. Recompute the top K wish IDs from the complete reports using the definitions. Return exactly K bytes32 entries in rank order, as unsigned big-endian IDs left-padded with zeroes. If authenticated terminal evidence proves this attempt irrecoverably failed and no completed valid verdict exists, return exactly K all-ff bytes32 entries. If evidence is incomplete, unavailable, or still pending, abstain and await recovery. Never return an empty list, a partial list, or a guessed result.\",\"v\":1,\"window\":{\"fromBlock\":98,\"toBlock\":99}}",
+  "questionHash": "0x59e777208637448da76afa5d19210275c2a777eb4cec98552355e996e8a32500",
+  "paidWishes": [
+    {
+      "id": 1,
+      "buyer": "0xcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+      "slot": 0,
+      "text": "Plant a tree."
+    },
+    {
+      "id": 2,
+      "buyer": "0xcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+      "slot": 1,
+      "text": "Help my neighbor."
+    }
+  ],
+  "wishesHash": "0xeb27fca658f5930854cd176fd07a9c7d3b9d051df2554023e22e4ce71f111877",
+  "totalGiftContributed": "1700000000000000",
+  "scores": [
+    [
+      40,
+      30,
+      30
+    ],
+    [
+      1,
+      2,
+      3
+    ]
+  ],
+  "report": "{\"schema\":\"imd-tree-report-v1\",\"chain\":\"1\",\"contract\":\"0xabababababababababababababababababababab\",\"round\":\"1\",\"attempt\":\"1\",\"snapshot\":\"0xe7f01aa29a41268aa77e6fc3b88dc504a0a70b325ec519d6df523a3e3d5b4b1f\",\"rules\":\"0xaf008dd9de4640d692a8a33f53b9a2ec200a7928ce8331e59d9c4ca0b9f06703\",\"taskKey\":\"judge-01\",\"scores\":\"o94EQw==\"}"
+}

@@ -1,0 +1,23 @@
+{
+  "chainId": 1,
+  "contract": "0xfe324945bf6dd21f293cfadeabf2515a76874055",
+  "round": 1,
+  "deployBlock": 26599026,
+  "owner": "0x48e4e74fe1d0c14404ceb57b9fec5b21329c6ec9",
+  "runtimeCodeHash": "0xca2246b2ae1aadab03e2e90a4011d54cafa0d1c41648cfe2bf8a42cbfdd2b6f5",
+  "rpcUrls": ["https://ethereum-rpc.publicnode.com", "https://eth.drpc.org", "https://rpc.mevblocker.io", "https://1rpc.io/eth"],
+  "rpcAgreement": 2,
+  "apiOrigin": "https://api.imd.fun",
+  "siteOrigins": ["https://christmastree.imd.site"],
+  "publicOrigin": null,
+  "payment": {
+    "network": "eip155:1",
+    "asset": "0xd34a99bc0f67ae1bbd63c660e6d0b0dd03e263b7",
+    "payTo": "0x4e0fa57bde726079356537e2f34d671e9f41adbc",
+    "decimals": 18,
+    "symbol": "IMD",
+    "maxAmount": "500000000000000000"
+  },
+  "observedAttester": "0x5598aa9146215bc13eb26f2c692ad1461fd32982",
+  "paidActionsEnabled": false
+}
