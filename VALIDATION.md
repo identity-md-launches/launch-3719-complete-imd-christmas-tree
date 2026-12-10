@@ -20,8 +20,8 @@ Node 24, Foundry 1.9.0, headless Chromium from Playwright 1.65.2 with software W
 | --- | --- |
 | `npm --prefix web run build` | Passed, including typecheck and 8 model digests |
 | `IMD_FORK=1 npm --prefix web test` | 41 passed. 3 of them run on a local mainnet fork. |
-| `npm --prefix service test` | 14 passed |
-| `npm --prefix service run test:fork` | 9 passed (one flow in 8 steps) on a local mainnet fork |
+| `npm --prefix service test` | 20 passed (rerun after the finality-quorum fix below) |
+| `npm --prefix service run test:fork` | 9 passed (one flow in 8 steps) on a local mainnet fork, before the finality-quorum fix. Rerun after it: see below. |
 | `node --test judging/aggregate/aggregate.test.mjs judging/protocol/protocol.test.mjs` | 29 passed |
 | `node web/tests/e2e/site.mjs …` on the built site | 39 of 39 passed, [log](docs/evidence/browser-checks.txt) |
 | Design probe, `taste.mjs` | 16 of 16 passed |
@@ -39,6 +39,33 @@ What the required cases covered:
 | Recovery | Service tests | One charge after a lost answer plus a restart. Identical bytes resent when the payment never arrived. |
 
 The fork suites impersonate the owner and use a public anvil key as oracle signer, on the fork only. The 50 judges, their reports and the panel are synthetic.
+
+### Revision: finality and canonical hashes from one quorum
+
+An independent review reported that `finalized()` in `service/src/chain.mjs` kept only the providers' finalized *heights*, then fetched the block at that height, and every cutoff header, from a fresh quorum of all providers. With four providers, A and B finalizing branch a at 105 but failing numbered reads, and C and D finalizing only 102 on branch b, the old code accepted branch b's blocks 103 and 104 as the finalized cutoff. That reproduced exactly with the previous `chain.mjs`: `ACCEPTED 105 0xbbbb…0069 103 104`.
+
+The fix, in `service/src/chain.mjs` (`finality()`) and `service/src/rpc.mjs` (`subset()`):
+
+- Each provider's own finalized block is kept, with that provider.
+- Two providers that finalized the same height with different hashes stop the service with `rpc_disagreement`.
+- The height used is the highest one that `agreement` providers call finalized. The quorum is the providers finalized at or above it. Each member's block at that height comes from its own finalized answer, or from that same provider by number. Every member that answers must give the same hash, and at least `agreement` must answer. Otherwise the service stops with `rpc_disagreement` or `rpc_unavailable`.
+- A lagging provider's finalized block is checked against the quorum's block at that height. A block off the quorum's chain is `rpc_disagreement`.
+- `getCode`, the cutoff binary search and both cutoff headers are read only from that quorum, and only at or below its finalized height. `assertCanonical` works out finality again and re-reads both headers from the new quorum. If finality has fallen back below a header, that is a `reorg`.
+
+Results:
+
+- The reviewer's scenario now fails closed with `rpc_unavailable`.
+- The new test *Finality and canonical hashes come from one quorum* checks:
+  - the reviewer's case, which is refused, and C/D are never asked for blocks above 102;
+  - the same case on one branch, which is still refused;
+  - conflicting finality at the same height;
+  - a lagging provider finalized off the quorum's chain;
+  - a provider that contradicts its own finalized block;
+  - a healthy four-provider quorum, where the cutoff blocks come only from the finalizing providers;
+  - re-verification after a hash change or a fall back in finality.
+- `npm --prefix service test`: 20 of 20 passed.
+
+The service fork suite was rerun three times after the fix. It did not complete on this machine. On the default `ethereum-rpc.publicnode.com` upstream, step 1 passed: the adapter's finalized deployment and status check ran on anvil through the new quorum code. A plain owner transaction then never confirmed (180 s viem receipt timeout), and `anvil_mine` timed out. On `eth.drpc.org`, anvil did not start within the 90 s setup limit. On `rpc.flashbots.net`, the upstream refused the fork's historical `eth_call`, and `anvil_mine` timed out again. Each later step then failed because a timed-out warp left the fork past the cutoff. These are upstream and fork-node timeouts, before or outside the changed code. The fork result for this revision is **not established**. Rerun it with `IMD_FORK=1 IMD_MAINNET_RPC=<reliable archive RPC> npm --prefix service run test:fork`.
 
 ### Corrections made along the way
 

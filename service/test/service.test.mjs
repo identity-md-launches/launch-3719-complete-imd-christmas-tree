@@ -349,6 +349,57 @@ test('Cutoff snapshot needs the quorum to call the block finalized', async () =>
   await assert.rejects(createChain({ deployBlock: 100 }, one).cutoffHeaders(), code('rpc_unavailable'));
 });
 
+test('Finality and canonical hashes come from one quorum: disjoint, conflicting or off-chain finality is rejected', async () => {
+  const ts = n => CUTOFF + (n - 104) * 12;
+  const h = (branch, n) => '0x' + branch.repeat(60) + n.toString(16).padStart(4, '0');
+  const block = (branch, n) => ({ number: '0x' + n.toString(16), timestamp: '0x' + ts(n).toString(16), hash: h(branch, n), parentHash: h(branch, n - 1) });
+  // spec: host -> { fin: [branch, height], numbered: branch | null (fails every numbered read) }
+  const run = spec => {
+    const trace = [];
+    const fetch = async (url, init) => {
+      const host = new URL(url).hostname.toUpperCase(), { params } = JSON.parse(init.body), p = spec[host];
+      trace.push([host, params[0]]);
+      if (params[0] === 'finalized') return new Response(JSON.stringify({ jsonrpc: '2.0', id: 1, result: block(...p.fin) }));
+      const n = Number(params[0]);
+      if (!p.numbered || n > p.head) return new Response(JSON.stringify({ jsonrpc: '2.0', id: 1, error: { code: -32000, message: 'unavailable' } }));
+      return new Response(JSON.stringify({ jsonrpc: '2.0', id: 1, result: block(p.numbered, n) }));
+    };
+    const urls = Object.keys(spec).map(k => `http://${k}/`);
+    return { trace, chain: createChain({ deployBlock: 100, contract: '0x' + '11'.repeat(20) }, createRpc(urls, { agreement: 2, fetch })) };
+  };
+  // The reviewer's case: A/B finalize branch a at 105 but answer nothing by number; C/D finalize only 102 on branch b.
+  const disjoint = { A: { fin: ['a', 105], numbered: null }, B: { fin: ['a', 105], numbered: null },
+    C: { fin: ['b', 102], numbered: 'b', head: 110 }, D: { fin: ['b', 102], numbered: 'b', head: 110 } };
+  const r1 = run(disjoint);
+  await assert.rejects(r1.chain.cutoffHeaders(), e => ['rpc_unavailable', 'rpc_disagreement'].includes(e.code));
+  assert.ok(!r1.trace.some(([host, t]) => ['C', 'D'].includes(host) && t !== 'finalized' && Number(t) > 102), 'C/D are never asked for blocks they have not finalized');
+  // The same with C/D on branch a: they still cannot vouch for 103-105 since they have not finalized them.
+  const r2 = run({ ...disjoint, C: { fin: ['a', 102], numbered: 'a', head: 110 }, D: { fin: ['a', 102], numbered: 'a', head: 110 } });
+  await assert.rejects(r2.chain.cutoffHeaders(), code('rpc_unavailable'));
+  // Two providers finalized the same height with different hashes.
+  const r3 = run({ A: { fin: ['a', 105], numbered: 'a', head: 110 }, B: { fin: ['a', 105], numbered: 'a', head: 110 }, C: { fin: ['b', 105], numbered: 'b', head: 110 } });
+  await assert.rejects(r3.chain.cutoffHeaders(), code('rpc_disagreement'));
+  // A lagging provider finalized a block that is not on the quorum's chain.
+  const r4 = run({ A: { fin: ['a', 106], numbered: 'a', head: 110 }, B: { fin: ['a', 105], numbered: 'a', head: 110 }, C: { fin: ['b', 101], numbered: 'b', head: 110 } });
+  await assert.rejects(r4.chain.cutoffHeaders(), code('rpc_disagreement'));
+  // A finalizing provider contradicts its own finalized block when asked by number.
+  const r5 = run({ A: { fin: ['a', 106], numbered: 'b', head: 110 }, B: { fin: ['a', 105], numbered: 'a', head: 110 } });
+  await assert.rejects(r5.chain.cutoffHeaders(), code('rpc_disagreement'));
+  // Healthy four-provider quorum: the cutoff pair comes from providers that finalized it, and lagging finality is consistent.
+  const ok = run({ A: { fin: ['a', 107], numbered: 'a', head: 110 }, B: { fin: ['a', 105], numbered: 'a', head: 110 },
+    C: { fin: ['a', 102], numbered: 'a', head: 110 }, D: { fin: ['a', 101], numbered: 'a', head: 110 } });
+  const got = await ok.chain.cutoffHeaders();
+  assert.equal(got.finalized.number, 105); assert.equal(got.finalized.hash, h('a', 105));
+  assert.equal(got.lastBefore.number, 103); assert.equal(got.firstAtOrAfter.number, 104); assert.equal(got.firstAtOrAfter.hash, h('a', 104));
+  assert.ok(!ok.trace.some(([host, t]) => ['C', 'D'].includes(host) && t !== 'finalized' && Number(t) > { C: 102, D: 101 }[host]), 'only the finality quorum is asked for the cutoff blocks');
+  // assertCanonical re-derives finality: the pair is re-read from the new quorum and a changed hash is a reorg.
+  await ok.chain.assertCanonical({ evidence: got });
+  await assert.rejects(ok.chain.assertCanonical({ evidence: { ...got, lastBefore: { ...got.lastBefore, hash: h('b', 103) } } }), code('reorg'));
+  // If finality falls back below the cutoff block, the pair is no longer finalized: also a stop.
+  const back = run({ A: { fin: ['a', 103], numbered: 'a', head: 110 }, B: { fin: ['a', 103], numbered: 'a', head: 110 } });
+  await assert.rejects(back.chain.assertCanonical({ evidence: got }), code('reorg'));
+});
+
 test('Without acceptance-time judge identity the ranking stays pending and no verdict fee is quoted', async () => {
   const w = world(); w.provenance = NO_PROVENANCE_SOURCE; w.boot();
   const done = await admitted(w); w.bind(done.jobId);

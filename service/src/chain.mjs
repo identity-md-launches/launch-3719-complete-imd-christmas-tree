@@ -24,21 +24,57 @@ function dynamicBytes(data, headIndex) {
 
 export function createChain(config, rpc) {
   const { contract } = config;
-  const header = async tag => {
-    return rpc.agree('eth_getBlockByNumber', [tag, false], strip);
-  };
   function strip(b) {
     return b && { number: Number(b.number), timestamp: Number(b.timestamp), hash: lower(b.hash), parentHash: lower(b.parentHash) };
   }
-  // Each provider is asked for its own "finalized" block. The height used is the highest one that at least
-  // `agreement` providers independently call finalized, and its hash must then match across that same quorum.
-  const finalized = async () => {
-    const need = rpc.agreement ?? 2;
-    const heights = (await rpc.each('eth_getBlockByNumber', ['finalized', false]))
-      .map(b => (b && /^0x[0-9a-f]+$/i.test(b.number ?? '') ? Number(b.number) : null)).filter(n => n !== null).sort((a, b) => b - a);
-    if (heights.length < need) fail('rpc_unavailable', `Only ${heights.length} RPC providers reported a finalized block; ${need} are needed`, 503);
-    return header(qty(heights[need - 1]));
+  const HASH = /^0x[0-9a-f]{64}$/i, NUM = /^0x[0-9a-f]+$/i;
+  const wellFormed = b => (b && NUM.test(b.number ?? '') && NUM.test(b.timestamp ?? '') && HASH.test(b.hash ?? '') && HASH.test(b.parentHash ?? '') ? strip(b) : null);
+  /** Block `n` by number, agreed by `agreement` providers of `source`; an answer for another height is unusable. */
+  const numbered = async (source, n) => {
+    const b = await source.agree('eth_getBlockByNumber', [qty(n), false], b => wellFormed(b) ?? { malformed: true });
+    ensure(b && !b.malformed && b.number === n, 'rpc_disagreement', `RPC answered block ${n} with another or malformed block`, 503);
+    return b;
   };
+  const header = n => numbered(rpc, typeof n === 'string' ? Number(BigInt(n)) : n);
+
+  // Each provider is asked for its own "finalized" block, and its answer is kept with the provider. The height used
+  // is the highest one that at least `agreement` providers call finalized; that quorum (every provider finalized at
+  // or above it) must agree on the block's hash, and every later header read below it goes to that quorum only, so a
+  // block can never be taken from providers that have not finalized it. Providers that finalized the same height
+  // with different hashes, or a lagging finalized block that is not on the quorum's chain, stop everything.
+  async function finality() {
+    const need = rpc.agreement ?? 2;
+    const heads = (await rpc.each('eth_getBlockByNumber', ['finalized', false]))
+      .map((b, i) => { const h = wellFormed(b); return h && { i, ...h }; }).filter(Boolean);
+    if (heads.length < need) fail('rpc_unavailable', `Only ${heads.length} RPC providers reported a finalized block; ${need} are needed`, 503);
+    const sameHeight = new Map();
+    for (const h of heads) {
+      const seen = sameHeight.get(h.number);
+      if (seen && seen.hash !== h.hash) fail('rpc_disagreement', `RPC providers finalized different blocks at height ${h.number}`, 503);
+      sameHeight.set(h.number, h);
+    }
+    const height = heads.map(h => h.number).sort((a, b) => b - a)[need - 1];
+    const members = heads.filter(h => h.number >= height);
+    const quorum = rpc.subset(members.map(h => h.i));
+    // Each member's own block at `height`: its finalized answer when that is the height, else its numbered answer.
+    const asked = members.some(m => m.number > height) ? await quorum.each('eth_getBlockByNumber', [qty(height), false]) : members.map(() => null);
+    const votes = members.map((m, k) => {
+      const own = m.number === height ? (({ i, ...b }) => b)(m) : null, byNumber = wellFormed(asked[k]);
+      if (own && byNumber && byNumber.hash !== own.hash) fail('rpc_disagreement', `An RPC provider contradicts its own finalized block ${height}`, 503);
+      const b = own ?? byNumber;
+      return b && b.number === height ? b : null;
+    }).filter(Boolean);
+    if (new Set(votes.map(b => b.hash)).size > 1) fail('rpc_disagreement', `The finality quorum disagrees on block ${height}`, 503);
+    if (votes.length < need) fail('rpc_unavailable', `Only ${votes.length} finalizing RPC providers answered block ${height}; ${need} are needed`, 503);
+    const block = votes[0];
+    // A provider that finalized less must have finalized a block on the quorum's chain.
+    for (const h of [...sameHeight.values()].filter(h => h.number < height)) {
+      ensure((await numbered(quorum, h.number)).hash === h.hash, 'rpc_disagreement', `An RPC provider finalized block ${h.number} off the quorum's chain`, 503);
+    }
+    const at = n => { ensure(n <= block.number, 'cutoff_not_finalized', `Block ${n} is above the finalized block`, 409); return numbered(quorum, n); };
+    return { block, quorum, header: at };
+  }
+  const finalized = async () => (await finality()).block;
   const read = async (functionName, args = [], at = 'latest') => {
     const block = at.startsWith('0x') && at.length === 66 ? { blockHash: at, requireCanonical: true } : at;
     const data = await rpc.agree('eth_call', [{ to: contract, data: encodeFunctionData({ abi: ABI, functionName, args }) }, block]);
@@ -46,8 +82,8 @@ export function createChain(config, rpc) {
   };
 
   async function verifyDeployment() {
-    const block = await finalized();
-    const code = await rpc.agree('eth_getCode', [contract, qty(block.number)]);
+    const { block, quorum } = await finality();
+    const code = await quorum.agree('eth_getCode', [contract, qty(block.number)]);
     ensure(keccak256(code) === config.runtimeCodeHash, 'code_mismatch', 'The deployed runtime is not the reviewed contract', 503);
     ensure(Number(BigInt(await rpc.agree('eth_chainId'))) === config.chainId, 'wrong_chain', 'RPC is on another chain', 503);
     ensure(lower(await read('owner', [], block.hash)) === config.owner, 'owner_mismatch', 'Unexpected owner', 503);
@@ -56,15 +92,15 @@ export function createChain(config, rpc) {
 
   /** The adjacent finalized headers either side of the cutoff. */
   async function cutoffHeaders() {
-    const top = await finalized();
+    const { block: top, header: at } = await finality();
     if (top.timestamp < CUTOFF) fail('cutoff_not_finalized', 'The cutoff is not in a finalized block yet', 409, { finalized: top });
     let lo = config.deployBlock, hi = top.number; // ts(lo) < CUTOFF <= ts(hi)
-    ensure((await header(qty(lo))).timestamp < CUTOFF, 'deploy_after_cutoff', 'The deployment block is after the cutoff', 500);
+    ensure((await at(lo)).timestamp < CUTOFF, 'deploy_after_cutoff', 'The deployment block is after the cutoff', 500);
     while (hi - lo > 1) {
       const mid = Math.floor((lo + hi) / 2);
-      if ((await header(qty(mid))).timestamp < CUTOFF) lo = mid; else hi = mid;
+      if ((await at(mid)).timestamp < CUTOFF) lo = mid; else hi = mid;
     }
-    const [lastBefore, firstAtOrAfter] = [await header(qty(lo)), await header(qty(hi))];
+    const [lastBefore, firstAtOrAfter] = [await at(lo), hi === top.number ? top : await at(hi)];
     ensure(firstAtOrAfter.parentHash === lastBefore.hash, 'reorg', 'Cutoff headers are not adjacent', 503);
     return { lastBefore, firstAtOrAfter, finalized: top };
   }
@@ -149,8 +185,11 @@ export function createChain(config, rpc) {
 
   /** Re-reads both cutoff headers. A finalized reorg or a lying provider stops everything that follows. */
   async function assertCanonical(snap) {
+    const { header: at } = await finality();
     for (const h of [snap.evidence.lastBefore, snap.evidence.firstAtOrAfter]) {
-      ensure((await header(qty(h.number))).hash === h.hash, 'reorg', `Block ${h.number} is no longer canonical`, 503);
+      let now;
+      try { now = await at(h.number); } catch (error) { if (error.code === 'cutoff_not_finalized') fail('reorg', `Block ${h.number} is no longer finalized`, 503); throw error; }
+      ensure(now.hash === h.hash, 'reorg', `Block ${h.number} is no longer canonical`, 503);
     }
   }
   return { verifyDeployment, cutoffHeaders, purchases, status, snapshot, assertCanonical, read, header, finalized, attemptAt, rpc };

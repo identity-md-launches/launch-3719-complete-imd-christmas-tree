@@ -19,6 +19,10 @@ export function createRpc(urls, { agreement = Math.min(2, urls.length), fetch: g
   };
   return {
     agreement,
+    /** The same client restricted to some providers (by index), with the same agreement threshold. */
+    subset(indices) {
+      return createRpc(indices.map(i => urls[i]), { agreement, fetch: get, timeoutMs });
+    },
     /** Every provider's own answer, in order; a failed or empty answer is null. Nothing is combined. */
     async each(method, params = []) {
       const settled = await Promise.allSettled(urls.map(url => one(url, method, params)));
