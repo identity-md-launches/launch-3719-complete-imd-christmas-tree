@@ -20,7 +20,8 @@ import { fakeImd, ORIGIN, pay, testSigner } from '../fake-imd.mjs';
 
 const skip = process.env.IMD_FORK !== '1' && 'set IMD_FORK=1';
 const URL_ = 'http://127.0.0.1:8549';
-const config = { ...loadConfig({}), publicOrigin: 'https://judging.test.invalid', paidActionsEnabled: true, apiOrigin: ORIGIN };
+// terminalFailureSupported is a TEST-ONLY switch here: production keeps it off until IMD documents a terminal Goal record.
+const config = { ...loadConfig({}), publicOrigin: 'https://judging.test.invalid', paidActionsEnabled: true, terminalFailureSupported: true, apiOrigin: ORIGIN };
 const { contract: address, owner } = config;
 const chainDef = { ...mainnet, rpcUrls: { default: { http: [URL_] } } }, transport = http(URL_);
 const pub = createPublicClient({ chain: chainDef, transport }), anvil = createTestClient({ chain: chainDef, mode: 'anvil', transport });
@@ -63,7 +64,7 @@ const WISHES = [[alice, 'Peace for all'], [alice, 'Warm homes 🎄 for every chi
 /** One attempt, from the owner's start to an admitted and bound Goal, through the state machine. */
 async function bound() {
   const fake = fakeImd({ config, clock: () => time, firstId: 1000 * ++stands }), store = openStore();
-  const judging = createJudging({ config, chain, imd: createImd(ORIGIN, { fetch: fake.fetch }), store, now: () => time });
+  const judging = createJudging({ config, chain, imd: createImd(ORIGIN, { fetch: fake.fetch }), store, now: () => time, provenance: fake.provenance }); // TEST-ONLY identity records
   const idle = await judging.request();
   assert.equal(idle.status, 'awaiting_owner_start');
   await ownerCall(idle.ownerTransaction);
@@ -135,7 +136,9 @@ test('Deployed code, terms, zero entries, purchases, reorg, RPC failure, failure
     await assert.rejects(makeChain(tamper(l => l.pop())).snapshot(), code('logs_incomplete'));
     const dead = 'http://127.0.0.1:1';
     assert.equal((await makeChain(undefined, [dead, URL_]).snapshot()).projectionHash, s.projectionHash, 'one provider down, one good');
-    await assert.rejects(makeChain(undefined, [dead, URL_], 2).snapshot(), code('rpc_disagreement'));
+    // a quorum of two needs two providers that each call the block finalized
+    await assert.rejects(makeChain(undefined, [dead, URL_], 2).snapshot(), code('rpc_unavailable'));
+    assert.equal((await makeChain(undefined, [URL_, URL_], 2).snapshot()).projectionHash, s.projectionHash, 'two providers agree');
     await assert.rejects(makeChain(undefined, [dead]).snapshot(), code('rpc_unavailable'));
   });
   await t.test('failed judging: a signed failure voids the attempt, keeps the gifts and cannot be replayed', async () => {

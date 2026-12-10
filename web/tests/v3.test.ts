@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { judgingPhase, readTree, winnerRows, type TreeState } from "../src/chain";
 import { roundStatus, stripView } from "../src/ui/GiftStrip";
 import { refSplit } from "../src/ui/refsplit";
-import { canDispatch, closedReason, purchasesAllowed, type ReleaseRecord } from "../src/release";
+import { canDispatch, closedReason, purchasesAllowed, releaseProblems, REQUIRED_GATES, type ReleaseRecord } from "../src/release";
 import { referralLink } from "../src/ui/draft";
 import readiness from "../deployment/readiness.json";
 import { uuidToBytes16 } from "../src/lib";
@@ -67,19 +67,30 @@ describe("release gating", () => {
     for (const f of ["claim", "startAttempt", "bindGoal"]) expect(canDispatch(f)).toBe(true);
     expect(canDispatch("claim", true)).toBe(false);
   });
-  const gate = (status: "verified" | "missing") => ({ id: "x", label: "x", status, evidence: null, missing: null });
-  const rec = (o: Partial<ReleaseRecord>): ReleaseRecord => ({ releasedAt: "", checkedAt: "", block: null, ready: true, salesAuthorized: true, serviceUrl: null, gates: [gate("verified")], ...o });
+  const gate = (status: "verified" | "missing", id = "x") => ({ id, label: "x", status, evidence: status === "verified" ? "TEST evidence" : null, missing: null });
+  const all = () => REQUIRED_GATES.map((id) => gate("verified", id));
+  const rec = (o: Partial<ReleaseRecord>): ReleaseRecord => ({ releasedAt: "", checkedAt: "", block: null, ready: true, salesAuthorized: true, serviceUrl: "https://judging.test.example", gates: all(), ...o });
   const open = { salesOpened: true, salesOpen: true, blockTime: 1n, deadline: 1798761600n };
   it("buys only with every gate verified and the owner's authorisation, whatever the contract says", () => {
     expect(canDispatch("buy")).toBe(false);
     expect(canDispatch("buy", false, rec({ salesAuthorized: false }))).toBe(false);
     expect(canDispatch("buy", false, rec({ ready: false }))).toBe(false);
-    expect(canDispatch("buy", false, rec({ gates: [gate("verified"), gate("missing")] }))).toBe(false);
+    expect(canDispatch("buy", false, rec({ gates: [...all().slice(1), gate("missing", "contract")] }))).toBe(false);
     expect(canDispatch("buy", false, rec({ gates: [] }))).toBe(false);
     expect(canDispatch("buy", false, rec({}))).toBe(true);
     expect(closedReason(open, rec({ salesAuthorized: false }))).toMatch(/owner has not authorised/);
     expect(closedReason(open, rec({}))).toBeNull();
     expect(closedReason(null, rec({}))).toMatch(/unavailable/);
+  });
+  it("refuses a truncated, repeated or service-less record at runtime and at build time", async () => {
+    const contractOnly = { ...rec({}), gates: [(readiness as unknown as ReleaseRecord).gates.find((g) => g.id === "contract")!], serviceUrl: null };
+    const truncated = [contractOnly, rec({ gates: all().slice(1) }), rec({ gates: [...all(), gate("verified", "contract")] }), rec({ serviceUrl: null }),
+      rec({ serviceUrl: "http://judging.test.example" }), rec({ gates: all().map((g) => ({ ...g, evidence: null })) }), rec({ gates: [...all(), gate("verified", "extra")] })];
+    for (const r of truncated) {
+      expect(canDispatch("buy", false, r)).toBe(false);
+      expect(closedReason(open, r)).not.toBeNull();
+    }
+    expect(releaseProblems(contractOnly)).toContain("no HTTPS judging service URL");
   });
   it("ships closed", () => {
     expect(purchasesAllowed(readiness as unknown as ReleaseRecord)).toBe(false);

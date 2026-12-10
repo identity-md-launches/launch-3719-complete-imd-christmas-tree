@@ -18,6 +18,12 @@ export function createRpc(urls, { agreement = Math.min(2, urls.length), fetch: g
     return body.result;
   };
   return {
+    agreement,
+    /** Every provider's own answer, in order; a failed or empty answer is null. Nothing is combined. */
+    async each(method, params = []) {
+      const settled = await Promise.allSettled(urls.map(url => one(url, method, params)));
+      return settled.map(s => (s.status === 'fulfilled' ? s.value : null));
+    },
     async request(method, params = [], accept = () => true) {
       let last;
       for (const url of urls) {

@@ -7,7 +7,7 @@ import { randomUUID } from 'node:crypto';
 import { goalHexToUuid, goalUuidToHex, TASK_KEYS } from '../../judging/protocol/index.mjs';
 import { simulateSettlement, verifyAttestation } from './attestation.mjs';
 import { goalEnvelope, oracleEnvelope } from './envelope.mjs';
-import { checkSeparation, collect } from './evidence.mjs';
+import { checkSeparation, collect, NO_PROVENANCE_SOURCE } from './evidence.mjs';
 import { bindProposal, startProposal } from './owner.mjs';
 import { approveQuote, checkQuote, feeView, preparePayment, submission } from './payment.mjs';
 import { canon, ensure, fail, json, lower, secret, ServiceError } from './util.mjs';
@@ -16,7 +16,7 @@ const BIND_WINDOW = 3600, BIND_MARGIN = 900;
 const RESENDABLE = ['submitting', 'processing'];
 const ADDRESS = /^0x[0-9a-fA-F]{40}$/;
 
-export function createJudging({ config, chain, imd, store, now = () => Math.floor(Date.now() / 1000) }) {
+export function createJudging({ config, chain, imd, store, provenance = NO_PROVENANCE_SOURCE, now = () => Math.floor(Date.now() / 1000) }) {
   const locks = new Map();
   /** One step at a time per key, inside this process. The journal's compare-and-set covers the rest. */
   const locked = async (key, fn) => {
@@ -70,7 +70,12 @@ export function createJudging({ config, chain, imd, store, now = () => Math.floo
       return open(snap, 'goal', key => ({ ...goalEnvelope(key, url, snap.projectionHash), extra: { projectionUrl: url, projectionHash: snap.projectionHash } }));
     }
     const found = await results(snap);
-    if (found.status === 'pending') return { status: 'judging', progress: found.progress };
+    if (found.status === 'pending') return { status: 'judging', progress: found.progress, provenance: found.provenance ?? null, evidence: found.evidence ?? null };
+    // A failure verdict needs a supported terminal-failure record first. Until IMD documents one, no fee is quoted.
+    if (found.status !== 'complete' && !config.terminalFailureSupported) {
+      return { status: 'failure_unverified', progress: found.progress, reason: found.reason,
+        missing: 'IMD documents no final Goal state that rules out a later verdict, so a failure cannot be put to the panel.' };
+    }
     const window = { fromBlock: config.deployBlock, toBlock: snap.evidence.lastBefore.number };
     return open(snap, 'oracle', key => ({ ...oracleEnvelope(key, snap.fields, window), extra: { window } }));
   }
@@ -107,8 +112,26 @@ export function createJudging({ config, chain, imd, store, now = () => Math.floo
     if (o.status === 'admitted') return admit(r, o, paymentStatus);
     if (o.status === 'payment_failed' && !paid) return store.move(r.id, RESENDABLE, 'payment_failed', { paymentStatus }, { active: false, event: { order: o.status } });
     if (o.status === 'expired' && !paid) return store.move(r.id, RESENDABLE, 'expired', { paymentStatus }, { active: false, event: { order: o.status } });
-    if (o.status === 'quoted') return r.quote.expiresAt > now() ? send(r) : r; // never seen: same bytes again, or wait for IMD to expire it
+    if (o.status === 'quoted') {
+      // Never seen by IMD. Resend the identical bytes only if the first submit's checks still hold; otherwise hold
+      // the order as it is (outcome unknown, no new charge) until IMD expires it or an operator acts.
+      if (r.quote.expiresAt <= now()) return r;
+      const held = await resendBlocked(r);
+      if (held) return store.move(r.id, RESENDABLE, r.status, { problem: { unknownOutcome: true, held } }, { event: { held } });
+      return send(r);
+    }
     return store.move(r.id, RESENDABLE, 'processing', { paymentStatus }, { event: r.status === 'submitting' ? { order: o.status } : {} });
+  }
+
+  /** The same gates as the first submit: paid actions on, the same canonical attempt, enough bind window left. */
+  async function resendBlocked(r) {
+    if (!config.paidActionsEnabled) return 'paid_actions_disabled';
+    let snap;
+    try { snap = await chain.snapshot(); await chain.assertCanonical(snap); }
+    catch (error) { return `chain_unverified: ${error.code ?? error.message}`; }
+    if (canon(JSON.parse(json(snap.fields))) !== canon(JSON.parse(json(r.fields)))) return 'attempt_changed';
+    if (r.step === 'goal' && !(now() + BIND_MARGIN < snap.attempt.startedAt + BIND_WINDOW)) return 'bind_window_too_short';
+    return null;
   }
 
   async function admit(r, o, paymentStatus) {
@@ -201,7 +224,7 @@ export function createJudging({ config, chain, imd, store, now = () => Math.floo
     const goal = store.active(scope(snap.fields, 'goal'));
     ensure(goal?.status === 'admitted' && goalUuidToHex(goal.jobId) === snap.fields.goal, 'goal_unknown', 'The bound Goal was not admitted through this service, so its provenance cannot be verified');
     await chain.assertCanonical(snap);
-    const found = await collect({ imd, snapshot: snap, admission: { jobId: goal.jobId, projectionUrl: goal.projectionUrl, body: goal.input, reference: `imd-order:${goal.orderId}` } });
+    const found = await collect({ imd, snapshot: snap, provenance, admission: { jobId: goal.jobId, projectionUrl: goal.projectionUrl, body: goal.input, reference: `imd-order:${goal.orderId}` } });
     if (found.status === 'complete') found.packageSha256 = store.putBlob('results', Buffer.from(json(found.result)));
     return found;
   }

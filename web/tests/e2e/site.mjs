@@ -59,6 +59,14 @@ try {
     check("390: Buy disabled while sales are closed", await buy.isDisabled(), await buy.innerText());
     const note = await p.locator("#buy-note").innerText();
     check("390: closed reason names the open readiness checks", /readiness checks are still open/i.test(note), note.slice(0, 120));
+    const vj = p.locator("[data-testid=view-judging]");
+    check("390: View judging status sits beside the closed reason", (await vj.count()) === 1 && await vj.isVisible());
+    if (await vj.count()) {
+      await vj.click();
+      await p.waitForSelector("[data-testid=judging-phase], [data-testid=unavailable]", { timeout: 30000 });
+      check("390: View judging status opens Judging", /Judging/.test(await p.locator("#panel-title").innerText()));
+      await p.getByRole("button", { name: "Hang an ornament", exact: true }).first().click().catch(() => {});
+    }
     for (const [tab, re] of [["Wishes", /paid wish/i], ["Account", /Connect a wallet/i]]) {
       await p.getByRole("button", { name: tab, exact: true }).click();
       check(`390: ${tab} tab`, re.test(await p.locator("[data-testid=panel]").innerText()));

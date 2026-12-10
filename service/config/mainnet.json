@@ -19,5 +19,6 @@
     "maxAmount": "500000000000000000"
   },
   "observedAttester": "0x5598aa9146215bc13eb26f2c692ad1461fd32982",
-  "paidActionsEnabled": false
+  "paidActionsEnabled": false,
+  "terminalFailureSupported": false
 }

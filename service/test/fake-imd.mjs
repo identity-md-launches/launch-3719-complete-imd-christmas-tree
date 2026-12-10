@@ -139,6 +139,16 @@ export function fakeImd({ config, clock = () => Math.floor(Date.now() / 1000), f
     return job;
   };
 
+  /**
+   * TEST ONLY acceptance-time identity records, built from this stand-in's own submission list. IMD documents no
+   * such route, so production uses NO_PROVENANCE_SOURCE and stays pending; these never count as production evidence.
+   */
+  state.provenance = async ({ jobId }) => {
+    const job = jobs.get(jobId);
+    return { status: 'verified', records: job.submissions.filter(x => x.accepted).map(x => ({ submission: x.hash, jobId, itemId: x.nodeKey, attempt: x.attempt,
+      artifactSha256: x.artifacts[0].hash, seat: { ...x.seat }, acceptedAt: clock(), source: 'TEST-ONLY stand-in, not production evidence' })) };
+  };
+
   /** Signs with a LOCAL TEST KEY in the documented attestation shape. */
   state.attest = async (requestId, { answer, questionHash, blockHash, contract, issuedAt, change = {}, key = testSigner }) => {
     const o = oracles.get(requestId), { window } = o.input;

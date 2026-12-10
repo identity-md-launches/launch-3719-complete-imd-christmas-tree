@@ -44,7 +44,11 @@ export function createApi({ config, chain, judging, store, readiness, logger = (
     ['POST', /^\/v1\/judging-requests\/([0-9a-f-]{36})\/approve$/, ([id], body) => judging.approve(id, body)],
     ['POST', /^\/v1\/judging-requests\/([0-9a-f-]{36})\/payment-signature$/, ([id], body) => judging.signPayment(id, body)],
     ['POST', /^\/v1\/judging-requests\/([0-9a-f-]{36})\/submit$/, ([id], body) => judging.submit(id, body)],
-    ['GET', /^\/v1\/results$/, async () => { const { status, progress, reason, packageSha256, result } = await judging.results(); return { status, progress, reason, packageSha256, winners: result?.winners ?? [], ranking: result?.ranking ?? [] }; }],
+    ['GET', /^\/v1\/results$/, async () => {
+      const { status, progress, reason, provenance, evidence, packageSha256, result } = await judging.results();
+      return { status, progress, reason: reason ?? null, provenance: provenance ?? null, evidence: evidence ?? null, packageSha256: packageSha256 ?? null,
+        evidencePath: packageSha256 ? `/v1/evidence/${packageSha256}.json` : null, winners: result?.winners ?? [], ranking: result?.ranking ?? [] };
+    }],
     ['GET', /^\/v1\/settlement$/, () => judging.settlement()],
     ['GET', /^\/v1\/projections\/([0-9a-f]{64})\.json$/, ([hash]) => blob(hash, 'projection')],
     ['GET', /^\/v1\/evidence\/([0-9a-f]{64})\.json$/, ([hash]) => blob(hash, 'results')],

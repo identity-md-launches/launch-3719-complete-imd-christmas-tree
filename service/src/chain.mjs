@@ -30,10 +30,14 @@ export function createChain(config, rpc) {
   function strip(b) {
     return b && { number: Number(b.number), timestamp: Number(b.timestamp), hash: lower(b.hash), parentHash: lower(b.parentHash) };
   }
-  // Providers may be a block or two apart on "finalized"; the lowest one every provider can serve is used.
+  // Each provider is asked for its own "finalized" block. The height used is the highest one that at least
+  // `agreement` providers independently call finalized, and its hash must then match across that same quorum.
   const finalized = async () => {
-    const b = strip(await rpc.request('eth_getBlockByNumber', ['finalized', false], Boolean));
-    return header(qty(b.number));
+    const need = rpc.agreement ?? 2;
+    const heights = (await rpc.each('eth_getBlockByNumber', ['finalized', false]))
+      .map(b => (b && /^0x[0-9a-f]+$/i.test(b.number ?? '') ? Number(b.number) : null)).filter(n => n !== null).sort((a, b) => b - a);
+    if (heights.length < need) fail('rpc_unavailable', `Only ${heights.length} RPC providers reported a finalized block; ${need} are needed`, 503);
+    return header(qty(heights[need - 1]));
   };
   const read = async (functionName, args = [], at = 'latest') => {
     const block = at.startsWith('0x') && at.length === 66 ? { blockHash: at, requireCanonical: true } : at;

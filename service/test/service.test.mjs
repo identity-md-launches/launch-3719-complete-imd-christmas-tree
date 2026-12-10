@@ -7,11 +7,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fixture } from '../../judging/aggregate/fixture.mjs';
-import { buildGoal, encodeAnswer, failureWords, frozenRulesHash, goalUuidToHex, projectionDocument, projectionHash, questionHash, verifySnapshot } from '../../judging/protocol/index.mjs';
+import { buildGoal, CUTOFF, encodeAnswer, failureWords, frozenRulesHash, goalUuidToHex, projectionDocument, projectionHash, questionHash, verifySnapshot } from '../../judging/protocol/index.mjs';
 import { verifyAttestation } from '../src/attestation.mjs';
 import { envelope, goalEnvelope, LIMITS, oracleEnvelope } from '../src/envelope.mjs';
 import { createImd } from '../src/imd.mjs';
 import { createJudging } from '../src/judging.mjs';
+import { createChain } from '../src/chain.mjs';
+import { NO_PROVENANCE_SOURCE } from '../src/evidence.mjs';
+import { FIXED_GATES } from '../src/readiness.mjs';
+import { readFileSync } from 'node:fs';
 import { createRpc } from '../src/rpc.mjs';
 import { createApi } from '../src/server.mjs';
 import { openStore } from '../src/store.mjs';
@@ -45,7 +49,8 @@ function world({ wishes = 11, path } = {}) {
   };
   w.fake = fakeImd({ config, clock: () => w.time });
   w.store = openStore(path);
-  w.boot = () => { w.judging = createJudging({ config, chain: w.chain, imd: createImd(ORIGIN, { fetch: w.fake.fetch }), store: w.store, now: () => w.time }); };
+  w.provenance = (...a) => w.fake.provenance(...a); // TEST ONLY; production has no source and stays pending
+  w.boot = () => { w.judging = createJudging({ config, chain: w.chain, imd: createImd(ORIGIN, { fetch: w.fake.fetch }), store: w.store, now: () => w.time, provenance: w.provenance }); };
   w.boot();
   w.bind = jobId => { w.attempt = { ...w.attempt, goalId: goalUuidToHex(jobId), boundAt: w.time }; };
   return w;
@@ -286,4 +291,100 @@ test('HTTP: closed fees, origin checks, immutable projection, no secrets, body l
   assert.deepEqual(buildGoal(w.store.get(r.id).projectionUrl, snap.projectionHash), w.store.get(r.id).input);
   assert.equal(snap.fields.rules, frozenRulesHash(snap.evidence.state.signer));
   server.closeAllConnections(); server.close();
+});
+
+test('Recovery never resends while paid actions are off, the attempt changed or the bind window is short', async () => {
+  const dropped = async (ttl = 600) => {
+    const w = world(); w.fake.ttl = ttl;
+    const r = await w.judging.request(); let n = 0;
+    w.fake.hooks['POST /requests/:id/submit'] = () => (n++ === 1 ? 'down' : undefined); // the first signed submit never arrives
+    assert.equal((await pay(w.judging, r.id, r.fee)).status, 'submitting'); assert.equal(w.fake.charges, 0);
+    return { w, r };
+  };
+  const signed = w => w.fake.calls.filter(c => c.header).length;
+  // 1. restarted with the paid-actions switch off: status reads and start-up recovery stay read-only
+  const a = await dropped(); a.w.config.paidActionsEnabled = false; a.w.boot();
+  assert.deepEqual((await a.w.judging.recover()).map(x => x.status), ['submitting']);
+  assert.equal((await a.w.judging.get(a.r.id)).status, 'submitting');
+  assert.equal(a.w.fake.charges, 0); assert.equal(signed(a.w), 1);
+  assert.equal(a.w.store.get(a.r.id).problem.held, 'paid_actions_disabled');
+  assert.equal((await a.w.judging.request()).id, a.r.id, 'the uncertain order holds its place');
+  a.w.config.paidActionsEnabled = true;
+  assert.deepEqual((await a.w.judging.recover()).map(x => x.status), ['admitted']); assert.equal(a.w.fake.charges, 1, 'resent once the checks pass');
+  // 2. the onchain attempt moved on
+  const b = await dropped(); b.w.attempt = { ...b.w.attempt, startedAt: START + 1 };
+  assert.deepEqual((await b.w.judging.recover()).map(x => x.status), ['submitting']); assert.equal(b.w.fake.charges, 0);
+  assert.equal(b.w.store.get(b.r.id).problem.held, 'attempt_changed');
+  // 3. too little of the bind window left
+  const c = await dropped(10_000); c.w.time = START + 2701;
+  assert.deepEqual((await c.w.judging.recover()).map(x => x.status), ['submitting']); assert.equal(c.w.fake.charges, 0);
+  assert.equal(c.w.store.get(c.r.id).problem.held, 'bind_window_too_short');
+  // 4. chain verification fails
+  const d = await dropped(); d.w.canonical = () => { throw Object.assign(new Error('reorg'), { code: 'reorg' }); };
+  assert.deepEqual((await d.w.judging.recover()).map(x => x.status), ['submitting']); assert.equal(d.w.fake.charges, 0);
+  assert.match(d.w.store.get(d.r.id).problem.held, /chain_unverified: reorg/);
+});
+
+test('Cutoff snapshot needs the quorum to call the block finalized', async () => {
+  const ts = n => CUTOFF + (n - 104) * 12; // block 104 is the first at or after the cutoff
+  const blocks = n => ({ number: '0x' + n.toString(16), timestamp: '0x' + ts(n).toString(16), hash: '0x' + n.toString(16).padStart(64, '0'), parentHash: '0x' + (n - 1).toString(16).padStart(64, '0') });
+  const run = async fin => {
+    const trace = [];
+    const fetch = async (url, init) => {
+      const host = new URL(url).hostname, { method, params } = JSON.parse(init.body);
+      trace.push([host, params[0]]);
+      const tag = params[0] === 'finalized' ? fin[host] : Number(params[0]);
+      return new Response(JSON.stringify({ jsonrpc: '2.0', id: 1, result: method === 'eth_getBlockByNumber' ? blocks(tag) : null }));
+    };
+    const chain = createChain({ deployBlock: 100, contract: '0x' + '11'.repeat(20) }, createRpc(['http://a/', 'http://b/'], { agreement: 2, fetch }));
+    return { trace, out: chain.cutoffHeaders() };
+  };
+  const lagging = await run({ a: 105, b: 102 });
+  await assert.rejects(lagging.out, code('cutoff_not_finalized'));
+  assert.deepEqual(lagging.trace.filter(([, t]) => t === 'finalized').map(([h]) => h).sort(), ['a', 'b'], 'every provider is asked for its own finalized tag');
+  const both = await run({ a: 105, b: 104 });
+  const got = await both.out;
+  assert.equal(got.finalized.number, 104); assert.equal(got.firstAtOrAfter.number, 104); assert.equal(got.lastBefore.number, 103);
+  const one = createRpc(['http://a/', 'http://down/'], { agreement: 2, fetch: async url => { if (url.includes('down')) throw new Error('offline'); return new Response(JSON.stringify({ jsonrpc: '2.0', id: 1, result: blocks(110) })); } });
+  await assert.rejects(createChain({ deployBlock: 100 }, one).cutoffHeaders(), code('rpc_unavailable'));
+});
+
+test('Without acceptance-time judge identity the ranking stays pending and no verdict fee is quoted', async () => {
+  const w = world(); w.provenance = NO_PROVENANCE_SOURCE; w.boot();
+  const done = await admitted(w); w.bind(done.jobId);
+  w.fake.judge(done.jobId, (await w.chain.snapshot()).fields);
+  const found = await w.judging.results();
+  assert.equal(found.status, 'pending'); assert.equal(found.provenance.status, 'pending'); assert.equal(found.result, undefined);
+  const next = await w.judging.request();
+  assert.equal(next.status, 'judging'); assert.equal(next.provenance.status, 'pending'); assert.equal(w.fake.orders.size, 1, 'no oracle quote');
+  await assert.rejects(w.judging.settlement(), code('no_oracle_request'));
+  // a record bound to another artifact, or two reports from one agent, is refused the same way
+  const bent = (change) => { w.provenance = async a => { const p = await w.fake.provenance(a); change(p.records); return p; }; w.boot(); };
+  bent(r => { r[3].artifactSha256 = r[4].artifactSha256; });
+  assert.equal((await w.judging.results()).provenance.code, 'provenance_mismatch');
+  bent(r => { r.pop(); });
+  assert.equal((await w.judging.results()).provenance.code, 'provenance_incomplete');
+  bent(r => { r[1].seat = { ...r[0].seat }; });
+  assert.equal((await w.judging.results()).provenance.code, 'provenance_mismatch');
+  bent(() => {});
+  assert.equal((await w.judging.results()).status, 'complete');
+});
+
+test('A mismatch while the Goal is executing stays pending; a failed Goal is never put to a paid panel without a terminal record', async () => {
+  const w = world(), done = await admitted(w); w.bind(done.jobId);
+  const job = w.fake.judge(done.jobId, (await w.chain.snapshot()).fields);
+  job.state = 'executing';
+  job.items[1].attempt = 2; // the item moved to attempt 2; its accepted submission still says attempt 1
+  const found = await w.judging.results();
+  assert.equal(found.status, 'pending'); assert.equal(found.evidence, 'inconsistent');
+  assert.equal((await w.judging.request()).status, 'judging'); assert.equal(w.fake.orders.size, 1, 'no oracle quote');
+  job.state = 'completed';
+  assert.equal((await w.judging.results()).status, 'unusable');
+  const failed = await w.judging.request();
+  assert.equal(failed.status, 'failure_unverified'); assert.equal(w.fake.orders.size, 1, 'still no oracle quote'); assert.equal(w.fake.charges, 1);
+});
+
+test('Readiness emits exactly the gate IDs the site requires', () => {
+  const required = JSON.parse(readFileSync(new URL('../../web/src/required-gates.json', import.meta.url), 'utf8'));
+  assert.deepEqual(['contract', 'goal-body', ...FIXED_GATES.map(g => g.id), 'onchain-terms'], required);
 });
